@@ -1,0 +1,38 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Build {
+  id          String   @id @default(cuid())
+  description String
+  mode        String
+  code        Json
+  status      String
+  createdAt   DateTime @default(now())
+}
+
+model Workflow {
+  id     String @id @default(cuid())
+  name   String
+  nodes  Json
+  status String
+}
+
+model WisprflowExecution {
+  id         String   @id @default(cuid())
+  workflowId String
+  status     String
+  result     Json?
+  createdAt  DateTime @default(now())
+}
+
+model Notebook {
+  id      String @id @default(cuid())
+  sources Json
+  status  String
+}
