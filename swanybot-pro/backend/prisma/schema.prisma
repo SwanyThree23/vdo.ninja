@@ -1,0 +1,81 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String    @id @default(uuid())
+  email     String    @unique
+  name      String
+  password  String
+  apiKey    String?   @unique
+  tier      String    @default("free") // free, pro, enterprise
+  credits   Int       @default(10)
+  projects  Project[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model Project {
+  id          String    @id @default(uuid())
+  name        String
+  description String?
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  features    Feature[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([userId])
+}
+
+model Feature {
+  id          String   @id @default(uuid())
+  projectId   String
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  description String   @db.Text
+  status      String   @default("pending") // pending, processing, completed, failed
+  priority    String   @default("medium") // low, medium, high
+  builds      Build[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([projectId])
+  @@index([status])
+}
+
+model Build {
+  id          String    @id @default(uuid())
+  featureId   String
+  feature     Feature   @relation(fields: [featureId], references: [id], onDelete: Cascade)
+  mode        String // frontend, backend, ai-engine, database, api, test
+  status      String    @default("queued") // queued, building, completed, failed
+  code        String?   @db.Text
+  error       String?   @db.Text
+  duration    Int? // milliseconds
+  tokensUsed  Int?
+  model       String    @default("claude-sonnet-4-20250514")
+  artifacts   Json? // Additional build artifacts, configs, etc.
+  logs        BuildLog[]
+  createdAt   DateTime  @default(now())
+  completedAt DateTime?
+
+  @@index([featureId])
+  @@index([status])
+}
+
+model BuildLog {
+  id        String   @id @default(uuid())
+  buildId   String
+  build     Build    @relation(fields: [buildId], references: [id], onDelete: Cascade)
+  level     String // info, warning, error
+  message   String   @db.Text
+  metadata  Json?
+  createdAt DateTime @default(now())
+
+  @@index([buildId])
+}

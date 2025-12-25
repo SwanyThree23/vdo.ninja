@@ -1,0 +1,123 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: swanybot-postgres
+    environment:
+      POSTGRES_DB: swanybot
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-swanybot_dev_password}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - swanybot-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: swanybot-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - swanybot-network
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: swanybot-backend
+    ports:
+      - "4000:4000"
+    environment:
+      DATABASE_URL: postgresql://postgres:${DB_PASSWORD:-swanybot_dev_password}@postgres:5432/swanybot
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: ${JWT_SECRET:-your-jwt-secret-key-min-32-characters-long}
+      NODE_ENV: ${NODE_ENV:-production}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3000}
+      AI_ENGINE_URL: http://ai-engine:8000
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - swanybot-network
+
+  ai-engine:
+    build:
+      context: ./ai-engine
+      dockerfile: Dockerfile
+    container_name: swanybot-ai-engine
+    ports:
+      - "8000:8000"
+    environment:
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+      DATABASE_URL: postgresql://postgres:${DB_PASSWORD:-swanybot_dev_password}@postgres:5432/swanybot
+      REDIS_URL: redis://redis:6379
+      BACKEND_URL: http://backend:4000
+      CLAUDE_MODEL: ${CLAUDE_MODEL:-claude-sonnet-4-20250514}
+    depends_on:
+      - postgres
+      - redis
+      - backend
+    restart: unless-stopped
+    networks:
+      - swanybot-network
+
+  celery:
+    build:
+      context: ./ai-engine
+      dockerfile: Dockerfile
+    container_name: swanybot-celery
+    command: celery -A tasks worker --loglevel=info
+    environment:
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+      DATABASE_URL: postgresql://postgres:${DB_PASSWORD:-swanybot_dev_password}@postgres:5432/swanybot
+      REDIS_URL: redis://redis:6379
+      BACKEND_URL: http://backend:4000
+      CLAUDE_MODEL: ${CLAUDE_MODEL:-claude-sonnet-4-20250514}
+    depends_on:
+      - redis
+      - postgres
+    restart: unless-stopped
+    networks:
+      - swanybot-network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: swanybot-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:4000}
+      NEXT_PUBLIC_WS_URL: ${NEXT_PUBLIC_WS_URL:-ws://localhost:4000}
+    depends_on:
+      - backend
+    restart: unless-stopped
+    networks:
+      - swanybot-network
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  swanybot-network:
+    driver: bridge
