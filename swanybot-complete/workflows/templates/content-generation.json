@@ -1,0 +1,75 @@
+{
+  "name": "Content Generation Pipeline",
+  "description": "Generate content with knowledge-enhanced AI",
+  "version": "1.0.0",
+  "nodes": [
+    {
+      "id": "webhook_trigger",
+      "type": "n8n-nodes-base.webhook",
+      "position": [200, 200],
+      "parameters": {
+        "path": "content-generate",
+        "method": "POST"
+      }
+    },
+    {
+      "id": "compress_prompt",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [400, 200],
+      "parameters": {
+        "url": "http://ai-engine:8000/compress",
+        "method": "POST",
+        "body": {
+          "prompt": "={{$json.content}}",
+          "ratio": 0.6
+        }
+      }
+    },
+    {
+      "id": "generate_content",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [600, 200],
+      "parameters": {
+        "url": "http://ai-engine:8000/build",
+        "method": "POST",
+        "body": {
+          "spec": "={{$json.compressed}}",
+          "mode": "extended"
+        }
+      }
+    },
+    {
+      "id": "store_result",
+      "type": "n8n-nodes-base.supabase",
+      "position": [800, 200],
+      "parameters": {
+        "operation": "insert",
+        "table": "generated_content",
+        "data": {
+          "content": "={{$json.code}}",
+          "created_at": "={{$now}}"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "webhook_trigger": {
+      "main": [
+        [{ "node": "compress_prompt", "type": "main", "index": 0 }]
+      ]
+    },
+    "compress_prompt": {
+      "main": [
+        [{ "node": "generate_content", "type": "main", "index": 0 }]
+      ]
+    },
+    "generate_content": {
+      "main": [
+        [{ "node": "store_result", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

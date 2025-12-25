@@ -1,0 +1,65 @@
+// SwanyBot Complete - Prisma Schema
+// Database schema for PostgreSQL
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Build {
+  id          String   @id @default(cuid())
+  description String
+  mode        String
+  code        Json
+  status      String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Workflow {
+  id        String   @id @default(cuid())
+  name      String
+  nodes     Json
+  status    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model WisprflowExecution {
+  id         String   @id @default(cuid())
+  workflowId String
+  status     String
+  result     Json?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model Notebook {
+  id        String   @id @default(cuid())
+  sources   Json
+  status    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Theme {
+  id        String   @id @default(cuid())
+  name      String
+  tokens    Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model GeneratedComponent {
+  id        String   @id @default(cuid())
+  name      String
+  type      String
+  code      String
+  buildId   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

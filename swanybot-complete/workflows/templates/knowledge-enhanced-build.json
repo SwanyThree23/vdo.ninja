@@ -1,0 +1,76 @@
+{
+  "name": "Knowledge-Enhanced Build Pipeline",
+  "description": "Build features with NotebookLM context",
+  "version": "1.0.0",
+  "nodes": [
+    {
+      "id": "webhook_trigger",
+      "type": "n8n-nodes-base.webhook",
+      "position": [200, 200],
+      "parameters": {
+        "path": "knowledge-build",
+        "method": "POST"
+      }
+    },
+    {
+      "id": "query_notebooklm",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [400, 200],
+      "parameters": {
+        "url": "http://ai-engine:8000/notebook-query",
+        "method": "POST",
+        "body": {
+          "query": "={{$json.spec}}"
+        }
+      }
+    },
+    {
+      "id": "build_feature",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [600, 200],
+      "parameters": {
+        "url": "http://ai-engine:8000/build",
+        "method": "POST",
+        "body": {
+          "spec": "={{$json.spec}}\n\nContext: {{$node['query_notebooklm'].json.result}}",
+          "mode": "={{$json.mode || 'extended'}}"
+        }
+      }
+    },
+    {
+      "id": "store_build",
+      "type": "n8n-nodes-base.supabase",
+      "position": [800, 200],
+      "parameters": {
+        "operation": "insert",
+        "table": "builds",
+        "data": {
+          "spec": "={{$json.spec}}",
+          "code": "={{$node['build_feature'].json.code}}",
+          "status": "completed",
+          "created_at": "={{$now}}"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "webhook_trigger": {
+      "main": [
+        [{ "node": "query_notebooklm", "type": "main", "index": 0 }]
+      ]
+    },
+    "query_notebooklm": {
+      "main": [
+        [{ "node": "build_feature", "type": "main", "index": 0 }]
+      ]
+    },
+    "build_feature": {
+      "main": [
+        [{ "node": "store_build", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

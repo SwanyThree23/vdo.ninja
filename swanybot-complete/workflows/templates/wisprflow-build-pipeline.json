@@ -1,0 +1,77 @@
+{
+  "name": "Wisprflow Build Pipeline",
+  "description": "Create and execute Wisprflow workflows",
+  "version": "1.0.0",
+  "nodes": [
+    {
+      "id": "webhook_trigger",
+      "type": "n8n-nodes-base.webhook",
+      "position": [200, 200],
+      "parameters": {
+        "path": "wisprflow-build",
+        "method": "POST"
+      }
+    },
+    {
+      "id": "create_wisprflow",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [400, 200],
+      "parameters": {
+        "url": "http://ai-engine:8000/wisprflow/workflows",
+        "method": "POST",
+        "body": {
+          "name": "={{$json.name}}",
+          "steps": "={{$json.steps}}"
+        }
+      }
+    },
+    {
+      "id": "execute_wisprflow",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [600, 200],
+      "parameters": {
+        "url": "http://ai-engine:8000/wisprflow/execute",
+        "method": "POST",
+        "body": {
+          "workflow_id": "={{$node['create_wisprflow'].json.workflow.id}}",
+          "inputs": "={{$json.inputs || {}}}"
+        }
+      }
+    },
+    {
+      "id": "store_execution",
+      "type": "n8n-nodes-base.supabase",
+      "position": [800, 200],
+      "parameters": {
+        "operation": "insert",
+        "table": "wisprflow_executions",
+        "data": {
+          "workflow_id": "={{$node['create_wisprflow'].json.workflow.id}}",
+          "result": "={{$node['execute_wisprflow'].json}}",
+          "status": "completed",
+          "created_at": "={{$now}}"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "webhook_trigger": {
+      "main": [
+        [{ "node": "create_wisprflow", "type": "main", "index": 0 }]
+      ]
+    },
+    "create_wisprflow": {
+      "main": [
+        [{ "node": "execute_wisprflow", "type": "main", "index": 0 }]
+      ]
+    },
+    "execute_wisprflow": {
+      "main": [
+        [{ "node": "store_execution", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

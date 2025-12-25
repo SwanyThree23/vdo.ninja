@@ -1,0 +1,30 @@
+{
+  "name": "swanybot-complete",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI-Powered Full-Stack Development Platform",
+  "workspaces": [
+    "frontend",
+    "backend",
+    "workflows"
+  ],
+  "scripts": {
+    "dev": "make dev",
+    "build": "make build",
+    "deploy": "make deploy",
+    "setup": "make setup",
+    "logs": "make logs",
+    "clean": "make clean",
+    "test": "make test"
+  },
+  "keywords": [
+    "ai",
+    "code-generation",
+    "multi-agent",
+    "claude",
+    "notebooklm",
+    "llmlingua"
+  ],
+  "author": "SwanyBot",
+  "license": "MIT"
+}

@@ -1,0 +1,76 @@
+{
+  "theme": {
+    "mode": "dark",
+    "primaryColor": "brand-primary",
+    "accentColor": "brand-accent",
+    "neutralColor": "gray",
+    "fontPrimary": "Inter",
+    "fontMono": "JetBrains Mono"
+  },
+  "componentPatterns": {
+    "cards": {
+      "defaultPadding": "6",
+      "borderRadius": "xl",
+      "shadowLevel": "none",
+      "borderColor": "gray-800"
+    },
+    "buttons": {
+      "defaultVariant": "primary",
+      "defaultSize": "md",
+      "borderRadius": "lg",
+      "focusRingWidth": "2",
+      "focusRingOffset": "2"
+    },
+    "inputs": {
+      "defaultSize": "md",
+      "borderRadius": "lg",
+      "labelSpacing": "1.5",
+      "errorTextSize": "sm"
+    },
+    "modals": {
+      "maxWidth": "lg",
+      "borderRadius": "2xl",
+      "overlayOpacity": "80"
+    }
+  },
+  "designRules": {
+    "spacing": {
+      "sectionGap": "8",
+      "componentGap": "4",
+      "inlineGap": "2"
+    },
+    "typography": {
+      "headingWeight": "semibold",
+      "bodyWeight": "normal",
+      "headingLineHeight": "tight",
+      "bodyLineHeight": "normal"
+    },
+    "colors": {
+      "textPrimary": "gray-100",
+      "textSecondary": "gray-400",
+      "textMuted": "gray-500",
+      "background": "gray-950",
+      "surface": "gray-900",
+      "border": "gray-800"
+    },
+    "animation": {
+      "transitionDuration": "200ms",
+      "transitionTiming": "ease-in-out",
+      "hoverScale": "1.02"
+    },
+    "accessibility": {
+      "minContrastRatio": "4.5",
+      "focusVisible": true,
+      "reducedMotion": true
+    }
+  },
+  "componentLibrary": "tailwindcss",
+  "iconLibrary": "heroicons",
+  "responsiveBreakpoints": {
+    "sm": "640px",
+    "md": "768px",
+    "lg": "1024px",
+    "xl": "1280px",
+    "2xl": "1536px"
+  }
+}
