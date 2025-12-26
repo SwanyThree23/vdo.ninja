@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel - SwanyThree Pro LIVE</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles/design-system.css">
+  <link rel="stylesheet" href="/styles/dashboard.css">
+  <style>
+    .admin-header {
+      background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+      padding: var(--spacing-6);
+      border-radius: var(--radius-xl);
+      margin-bottom: var(--spacing-6);
+    }
+
+    .admin-header h1 {
+      color: white;
+      margin-bottom: var(--spacing-2);
+    }
+
+    .admin-header p {
+      color: rgba(255,255,255,0.8);
+    }
+
+    .admin-tabs {
+      display: flex;
+      gap: var(--spacing-2);
+      margin-bottom: var(--spacing-6);
+      border-bottom: 1px solid var(--color-border);
+      padding-bottom: var(--spacing-4);
+    }
+
+    .admin-tab {
+      padding: var(--spacing-2) var(--spacing-4);
+      background: transparent;
+      border: none;
+      color: var(--color-text-secondary);
+      font-weight: var(--font-medium);
+      cursor: pointer;
+      border-radius: var(--radius-lg);
+      transition: all var(--transition-fast);
+    }
+
+    .admin-tab:hover {
+      color: var(--color-text-primary);
+      background: var(--color-bg-hover);
+    }
+
+    .admin-tab.active {
+      color: var(--color-primary);
+      background: rgba(99, 102, 241, 0.1);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .data-table th,
+    .data-table td {
+      padding: var(--spacing-3) var(--spacing-4);
+      text-align: left;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .data-table th {
+      font-size: var(--text-sm);
+      font-weight: var(--font-semibold);
+      color: var(--color-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .data-table tbody tr:hover {
+      background: var(--color-bg-hover);
+    }
+
+    .user-cell {
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-3);
+    }
+
+    .user-cell .avatar {
+      width: 32px;
+      height: 32px;
+    }
+
+    .user-cell .name {
+      font-weight: var(--font-medium);
+    }
+
+    .user-cell .email {
+      font-size: var(--text-xs);
+      color: var(--color-text-muted);
+    }
+
+    .status-cell {
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-2);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: var(--radius-full);
+    }
+
+    .status-dot.active { background: var(--color-success); }
+    .status-dot.suspended { background: var(--color-warning); }
+    .status-dot.banned { background: var(--color-error); }
+
+    .actions-cell {
+      display: flex;
+      gap: var(--spacing-2);
+    }
+
+    .action-btn {
+      padding: var(--spacing-1) var(--spacing-2);
+      background: var(--color-bg-tertiary);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      color: var(--color-text-secondary);
+      font-size: var(--text-xs);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .action-btn:hover {
+      background: var(--color-bg-hover);
+      color: var(--color-text-primary);
+    }
+
+    .action-btn.danger:hover {
+      background: rgba(239, 68, 68, 0.1);
+      color: var(--color-error);
+      border-color: var(--color-error);
+    }
+
+    .search-filter {
+      display: flex;
+      gap: var(--spacing-4);
+      margin-bottom: var(--spacing-4);
+    }
+
+    .search-filter .input {
+      flex: 1;
+      max-width: 300px;
+    }
+
+    .pagination {
+      display: flex;
+      justify-content: center;
+      gap: var(--spacing-2);
+      margin-top: var(--spacing-6);
+    }
+
+    .page-btn {
+      padding: var(--spacing-2) var(--spacing-3);
+      background: var(--color-bg-tertiary);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      color: var(--color-text-secondary);
+      cursor: pointer;
+    }
+
+    .page-btn:hover {
+      background: var(--color-bg-hover);
+    }
+
+    .page-btn.active {
+      background: var(--color-primary);
+      border-color: var(--color-primary);
+      color: white;
+    }
+
+    .moderation-card {
+      padding: var(--spacing-4);
+      background: var(--color-bg-tertiary);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      margin-bottom: var(--spacing-4);
+    }
+
+    .moderation-card.flagged {
+      border-color: var(--color-warning);
+    }
+
+    .moderation-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: var(--spacing-3);
+    }
+
+    .moderation-content {
+      padding: var(--spacing-3);
+      background: var(--color-bg-secondary);
+      border-radius: var(--radius-md);
+      font-size: var(--text-sm);
+      margin-bottom: var(--spacing-3);
+    }
+
+    .moderation-actions {
+      display: flex;
+      gap: var(--spacing-2);
+    }
+
+    .chart-container {
+      height: 300px;
+      background: var(--color-bg-tertiary);
+      border-radius: var(--radius-lg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-text-muted);
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <a href="/" class="logo">
+        <svg class="logo-icon" viewBox="0 0 40 40" fill="none">
+          <circle cx="20" cy="20" r="18" stroke="url(#admin-grad)" stroke-width="3"/>
+          <polygon points="16,12 28,20 16,28" fill="url(#admin-grad)"/>
+          <defs>
+            <linearGradient id="admin-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#6366f1"/>
+              <stop offset="100%" stop-color="#ec4899"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </a>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="/dashboard" class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="7" height="7"/>
+          <rect x="14" y="3" width="7" height="7"/>
+          <rect x="14" y="14" width="7" height="7"/>
+          <rect x="3" y="14" width="7" height="7"/>
+        </svg>
+        <span>Dashboard</span>
+      </a>
+      <a href="/admin" class="nav-item active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/>
+        </svg>
+        <span>Admin</span>
+      </a>
+    </nav>
+  </aside>
+
+  <main class="main-content">
+    <div class="admin-header">
+      <h1>Admin Panel</h1>
+      <p>Manage users, streams, and platform settings</p>
+    </div>
+
+    <!-- Stats Overview -->
+    <div class="stats-grid" style="margin-bottom:var(--spacing-6);">
+      <div class="stat-card">
+        <div class="stat-content">
+          <span class="stat-value" id="total-users">0</span>
+          <span class="stat-label">Total Users</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-content">
+          <span class="stat-value" id="total-streams">0</span>
+          <span class="stat-label">Total Streams</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-content">
+          <span class="stat-value" id="live-streams">0</span>
+          <span class="stat-label">Live Now</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-content">
+          <span class="stat-value" id="total-revenue">$0</span>
+          <span class="stat-label">Total Revenue</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="admin-tabs">
+      <button class="admin-tab active" data-tab="users">Users</button>
+      <button class="admin-tab" data-tab="streams">Streams</button>
+      <button class="admin-tab" data-tab="moderation">Moderation</button>
+      <button class="admin-tab" data-tab="revenue">Revenue</button>
+      <button class="admin-tab" data-tab="categories">Categories</button>
+    </div>
+
+    <!-- Users Panel -->
+    <div id="users-panel" class="tab-panel active">
+      <div class="card">
+        <div class="card-header">
+          <h3>User Management</h3>
+        </div>
+        <div class="card-body">
+          <div class="search-filter">
+            <input type="text" class="input" id="user-search" placeholder="Search users...">
+            <select class="input" id="user-status-filter" style="width:auto;">
+              <option value="">All Status</option>
+              <option value="active">Active</option>
+              <option value="suspended">Suspended</option>
+              <option value="banned">Banned</option>
+            </select>
+            <select class="input" id="user-role-filter" style="width:auto;">
+              <option value="">All Roles</option>
+              <option value="user">User</option>
+              <option value="streamer">Streamer</option>
+              <option value="moderator">Moderator</option>
+              <option value="admin">Admin</option>
+            </select>
+          </div>
+
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>User</th>
+                <th>Role</th>
+                <th>Subscription</th>
+                <th>Status</th>
+                <th>Joined</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="users-table">
+              <tr>
+                <td colspan="6" style="text-align:center;color:var(--color-text-muted);">Loading...</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="pagination" id="users-pagination"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Streams Panel -->
+    <div id="streams-panel" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h3>Stream Management</h3>
+        </div>
+        <div class="card-body">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Stream</th>
+                <th>Streamer</th>
+                <th>Status</th>
+                <th>Viewers</th>
+                <th>Started</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="streams-table">
+              <tr>
+                <td colspan="6" style="text-align:center;color:var(--color-text-muted);">Loading...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Moderation Panel -->
+    <div id="moderation-panel" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h3>AI Moderation Flags</h3>
+          <div style="display:flex;gap:var(--spacing-2);">
+            <button class="btn btn-ghost btn-sm active" data-filter="pending">Pending</button>
+            <button class="btn btn-ghost btn-sm" data-filter="reviewed">Reviewed</button>
+          </div>
+        </div>
+        <div class="card-body" id="moderation-list">
+          <div class="moderation-card flagged">
+            <div class="moderation-header">
+              <div>
+                <span class="badge badge-warning">Pending Review</span>
+                <span class="text-muted" style="margin-left:var(--spacing-2);font-size:var(--text-sm);">2 hours ago</span>
+              </div>
+              <span class="text-muted" style="font-size:var(--text-sm);">Stream: Gaming Session</span>
+            </div>
+            <div class="moderation-content">
+              <strong>Flagged Content:</strong> Sample content that was flagged for review
+            </div>
+            <div style="margin-bottom:var(--spacing-3);">
+              <span class="badge badge-error">Harassment</span>
+              <span style="color:var(--color-text-muted);font-size:var(--text-sm);margin-left:var(--spacing-2);">Confidence: 87%</span>
+            </div>
+            <div class="moderation-actions">
+              <button class="btn btn-sm btn-primary">Approve</button>
+              <button class="btn btn-sm btn-secondary">Remove Content</button>
+              <button class="btn btn-sm btn-danger">Ban User</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Revenue Panel -->
+    <div id="revenue-panel" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h3>Revenue Overview</h3>
+          <select class="input" style="width:auto;">
+            <option>Last 7 days</option>
+            <option>Last 30 days</option>
+            <option>Last 90 days</option>
+          </select>
+        </div>
+        <div class="card-body">
+          <div class="chart-container">
+            [Revenue Chart Placeholder]
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Categories Panel -->
+    <div id="categories-panel" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h3>Categories</h3>
+          <button class="btn btn-primary btn-sm" id="add-category-btn">Add Category</button>
+        </div>
+        <div class="card-body">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Slug</th>
+                <th>Streams</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="categories-table">
+              <tr>
+                <td colspan="5" style="text-align:center;color:var(--color-text-muted);">Loading...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const token = localStorage.getItem('accessToken');
+
+    if (!token) {
+      window.location.href = '/auth';
+    }
+
+    // Tab switching
+    document.querySelectorAll('.admin-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+
+        tab.classList.add('active');
+        document.getElementById(`${tab.dataset.tab}-panel`).classList.add('active');
+      });
+    });
+
+    // Load admin stats
+    async function loadStats() {
+      try {
+        const res = await fetch('/api/admin/stats', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+
+        if (!res.ok) throw new Error('Unauthorized');
+
+        const { stats } = await res.json();
+
+        document.getElementById('total-users').textContent = stats.totalUsers;
+        document.getElementById('total-streams').textContent = stats.totalStreams;
+        document.getElementById('live-streams').textContent = stats.liveStreams;
+        document.getElementById('total-revenue').textContent = '$' + stats.totalRevenue.toFixed(2);
+
+      } catch (err) {
+        console.error('Stats error:', err);
+      }
+    }
+
+    // Load users
+    async function loadUsers() {
+      try {
+        const res = await fetch('/api/admin/users', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+
+        if (!res.ok) throw new Error('Failed to load users');
+
+        const { users } = await res.json();
+
+        document.getElementById('users-table').innerHTML = users.map(user => `
+          <tr>
+            <td>
+              <div class="user-cell">
+                <img src="/assets/default-avatar.png" class="avatar">
+                <div>
+                  <div class="name">${user.username}</div>
+                  <div class="email">${user.email}</div>
+                </div>
+              </div>
+            </td>
+            <td><span class="badge badge-primary">${user.role}</span></td>
+            <td>${user.subscription_tier}</td>
+            <td>
+              <div class="status-cell">
+                <span class="status-dot ${user.status}"></span>
+                ${user.status}
+              </div>
+            </td>
+            <td>${new Date(user.created_at).toLocaleDateString()}</td>
+            <td>
+              <div class="actions-cell">
+                <button class="action-btn" onclick="editUser('${user.id}')">Edit</button>
+                ${user.status === 'banned'
+                  ? `<button class="action-btn" onclick="unbanUser('${user.id}')">Unban</button>`
+                  : `<button class="action-btn danger" onclick="banUser('${user.id}')">Ban</button>`
+                }
+              </div>
+            </td>
+          </tr>
+        `).join('');
+
+      } catch (err) {
+        console.error('Users error:', err);
+      }
+    }
+
+    // Load streams
+    async function loadStreams() {
+      try {
+        const res = await fetch('/api/admin/streams', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+
+        if (!res.ok) throw new Error('Failed to load streams');
+
+        const { streams } = await res.json();
+
+        document.getElementById('streams-table').innerHTML = streams.length > 0 ? streams.map(stream => `
+          <tr>
+            <td>${stream.title}</td>
+            <td>${stream.user?.username || 'Unknown'}</td>
+            <td><span class="badge ${stream.status === 'live' ? 'badge-live' : 'badge-primary'}">${stream.status}</span></td>
+            <td>${stream.viewer_count}</td>
+            <td>${stream.started_at ? new Date(stream.started_at).toLocaleString() : '-'}</td>
+            <td>
+              <div class="actions-cell">
+                <button class="action-btn" onclick="viewStream('${stream.id}')">View</button>
+                ${stream.status === 'live' ? `<button class="action-btn danger" onclick="endStream('${stream.id}')">End</button>` : ''}
+              </div>
+            </td>
+          </tr>
+        `).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--color-text-muted);">No streams found</td></tr>';
+
+      } catch (err) {
+        console.error('Streams error:', err);
+      }
+    }
+
+    // Load categories
+    async function loadCategories() {
+      try {
+        const res = await fetch('/api/admin/categories', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+
+        if (!res.ok) throw new Error('Failed to load categories');
+
+        const { categories } = await res.json();
+
+        document.getElementById('categories-table').innerHTML = categories.map(cat => `
+          <tr>
+            <td>${cat.name}</td>
+            <td><code>${cat.slug}</code></td>
+            <td>${cat.stream_count}</td>
+            <td><span class="badge ${cat.is_active ? 'badge-success' : 'badge-error'}">${cat.is_active ? 'Active' : 'Inactive'}</span></td>
+            <td>
+              <div class="actions-cell">
+                <button class="action-btn" onclick="editCategory('${cat.id}')">Edit</button>
+                <button class="action-btn danger" onclick="toggleCategory('${cat.id}', ${!cat.is_active})">${cat.is_active ? 'Disable' : 'Enable'}</button>
+              </div>
+            </td>
+          </tr>
+        `).join('');
+
+      } catch (err) {
+        console.error('Categories error:', err);
+      }
+    }
+
+    // Actions
+    async function banUser(userId) {
+      if (!confirm('Are you sure you want to ban this user?')) return;
+
+      await fetch(`/api/admin/users/${userId}/ban`, {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+
+      loadUsers();
+    }
+
+    async function unbanUser(userId) {
+      await fetch(`/api/admin/users/${userId}/unban`, {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+
+      loadUsers();
+    }
+
+    async function endStream(streamId) {
+      if (!confirm('Are you sure you want to end this stream?')) return;
+
+      await fetch(`/api/admin/streams/${streamId}/end`, {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+
+      loadStreams();
+    }
+
+    // Initialize
+    loadStats();
+    loadUsers();
+    loadStreams();
+    loadCategories();
+  </script>
+</body>
+</html>

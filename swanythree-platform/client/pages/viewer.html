@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Watch Live - SwanyThree Pro LIVE</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles/design-system.css">
+  <style>
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .viewer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--spacing-3) var(--spacing-4);
+      background: var(--color-bg-secondary);
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .viewer-main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      overflow: hidden;
+    }
+
+    .video-section {
+      display: flex;
+      flex-direction: column;
+      background: #000;
+    }
+
+    .video-player {
+      position: relative;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #stream-video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .video-controls {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: var(--spacing-4);
+      background: linear-gradient(transparent, rgba(0,0,0,0.8));
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-4);
+      opacity: 0;
+      transition: opacity var(--transition-normal);
+    }
+
+    .video-player:hover .video-controls {
+      opacity: 1;
+    }
+
+    .video-btn {
+      background: none;
+      border: none;
+      color: white;
+      cursor: pointer;
+      padding: var(--spacing-2);
+    }
+
+    .video-btn svg {
+      width: 24px;
+      height: 24px;
+    }
+
+    .volume-slider {
+      width: 80px;
+      accent-color: var(--color-primary);
+    }
+
+    .progress-bar {
+      flex: 1;
+      height: 4px;
+      background: rgba(255,255,255,0.3);
+      border-radius: var(--radius-full);
+    }
+
+    .quality-select {
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.3);
+      color: white;
+      padding: var(--spacing-1) var(--spacing-2);
+      border-radius: var(--radius-md);
+      font-size: var(--text-sm);
+    }
+
+    .stream-info-bar {
+      padding: var(--spacing-4);
+      background: var(--color-bg-secondary);
+      border-top: 1px solid var(--color-border);
+    }
+
+    .streamer-info {
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-4);
+    }
+
+    .streamer-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--radius-full);
+    }
+
+    .streamer-details {
+      flex: 1;
+    }
+
+    .streamer-name {
+      font-weight: var(--font-semibold);
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-2);
+    }
+
+    .stream-title {
+      color: var(--color-text-secondary);
+      font-size: var(--text-sm);
+    }
+
+    .stream-stats {
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-4);
+      color: var(--color-text-muted);
+      font-size: var(--text-sm);
+    }
+
+    .stream-stats span {
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-1);
+    }
+
+    .stream-stats svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .follow-btn {
+      margin-left: var(--spacing-4);
+    }
+
+    /* Chat */
+    .chat-section {
+      display: flex;
+      flex-direction: column;
+      background: var(--color-bg-secondary);
+      border-left: 1px solid var(--color-border);
+    }
+
+    .chat-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--spacing-4);
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .chat-header h3 {
+      font-size: var(--text-base);
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: var(--spacing-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing-3);
+    }
+
+    .chat-message {
+      display: flex;
+      gap: var(--spacing-2);
+      animation: slide-up 0.2s ease;
+    }
+
+    .chat-message .avatar {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+
+    .chat-message .content {
+      flex: 1;
+    }
+
+    .chat-message .username {
+      font-size: var(--text-sm);
+      font-weight: var(--font-semibold);
+      color: var(--color-primary);
+    }
+
+    .chat-message .text {
+      font-size: var(--text-sm);
+      color: var(--color-text-secondary);
+      word-break: break-word;
+    }
+
+    .chat-input-area {
+      padding: var(--spacing-4);
+      border-top: 1px solid var(--color-border);
+    }
+
+    .chat-login-prompt {
+      text-align: center;
+      padding: var(--spacing-4);
+      color: var(--color-text-muted);
+      font-size: var(--text-sm);
+    }
+
+    .chat-input-wrapper {
+      display: flex;
+      gap: var(--spacing-2);
+    }
+
+    .chat-input-wrapper .input {
+      flex: 1;
+    }
+
+    /* Offline state */
+    .offline-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: var(--color-bg-primary);
+      color: var(--color-text-secondary);
+    }
+
+    .offline-overlay svg {
+      width: 64px;
+      height: 64px;
+      margin-bottom: var(--spacing-4);
+      color: var(--color-text-muted);
+    }
+
+    @media (max-width: 1024px) {
+      .viewer-main {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 1fr;
+      }
+
+      .chat-section {
+        border-left: none;
+        border-top: 1px solid var(--color-border);
+        max-height: 300px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="viewer-header">
+    <a href="/" class="logo" style="display:flex;align-items:center;gap:var(--spacing-2);">
+      <svg width="32" height="32" viewBox="0 0 40 40" fill="none">
+        <circle cx="20" cy="20" r="18" stroke="url(#vgrad)" stroke-width="3"/>
+        <polygon points="16,12 28,20 16,28" fill="url(#vgrad)"/>
+        <defs>
+          <linearGradient id="vgrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#6366f1"/>
+            <stop offset="100%" stop-color="#ec4899"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <span style="font-weight:bold;">SwanyThree<span style="background:var(--gradient-primary);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">Pro</span></span>
+    </a>
+
+    <div style="display:flex;align-items:center;gap:var(--spacing-3);">
+      <a href="/browse" class="btn btn-ghost">Browse</a>
+      <a href="/auth" class="btn btn-primary" id="auth-btn">Sign In</a>
+    </div>
+  </header>
+
+  <main class="viewer-main">
+    <section class="video-section">
+      <div class="video-player" id="video-player">
+        <video id="stream-video" autoplay playsinline></video>
+
+        <div class="video-controls">
+          <button class="video-btn" id="play-btn">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <polygon points="5,3 19,12 5,21"/>
+            </svg>
+          </button>
+          <button class="video-btn" id="mute-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            </svg>
+          </button>
+          <input type="range" class="volume-slider" id="volume" min="0" max="100" value="100">
+          <div class="progress-bar"></div>
+          <select class="quality-select" id="quality">
+            <option value="auto">Auto</option>
+            <option value="1080p">1080p</option>
+            <option value="720p">720p</option>
+            <option value="480p">480p</option>
+          </select>
+          <button class="video-btn" id="fullscreen-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="offline-overlay" id="offline-overlay" style="display:none;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M12 8v4M12 16h.01"/>
+          </svg>
+          <h3>Stream is Offline</h3>
+          <p>The broadcaster is not currently live</p>
+        </div>
+      </div>
+
+      <div class="stream-info-bar">
+        <div class="streamer-info">
+          <img src="/assets/default-avatar.png" class="streamer-avatar" id="streamer-avatar">
+          <div class="streamer-details">
+            <div class="streamer-name">
+              <span id="streamer-name">Loading...</span>
+              <span class="badge badge-live" id="live-badge" style="display:none;">LIVE</span>
+            </div>
+            <div class="stream-title" id="stream-title">Loading stream info...</div>
+          </div>
+          <div class="stream-stats">
+            <span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+              </svg>
+              <span id="viewer-count">0</span>
+            </span>
+            <span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <polyline points="12 6 12 12 16 14"/>
+              </svg>
+              <span id="stream-duration">0:00</span>
+            </span>
+          </div>
+          <button class="btn btn-primary follow-btn" id="follow-btn">Follow</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="chat-section">
+      <div class="chat-header">
+        <h3>Live Chat</h3>
+        <span class="badge badge-primary" id="chat-count">0</span>
+      </div>
+      <div class="chat-messages" id="chat-messages"></div>
+      <div class="chat-input-area">
+        <div class="chat-login-prompt" id="login-prompt">
+          <a href="/auth">Sign in</a> to chat
+        </div>
+        <div class="chat-input-wrapper" id="chat-form" style="display:none;">
+          <input type="text" class="input" id="chat-input" placeholder="Send a message...">
+          <button class="btn btn-primary" id="send-btn">Send</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    const streamId = new URLSearchParams(location.search).get('id') || location.pathname.split('/').pop();
+    let ws = null;
+    let isAuthenticated = false;
+
+    const video = document.getElementById('stream-video');
+    const chatMessages = document.getElementById('chat-messages');
+    const chatInput = document.getElementById('chat-input');
+    const sendBtn = document.getElementById('send-btn');
+
+    // Check auth
+    const token = localStorage.getItem('accessToken');
+    if (token) {
+      isAuthenticated = true;
+      document.getElementById('login-prompt').style.display = 'none';
+      document.getElementById('chat-form').style.display = 'flex';
+      document.getElementById('auth-btn').textContent = 'Dashboard';
+      document.getElementById('auth-btn').href = '/dashboard';
+    }
+
+    // Load stream info
+    async function loadStream() {
+      try {
+        const res = await fetch(`/api/streams/${streamId}`);
+        if (!res.ok) {
+          document.getElementById('offline-overlay').style.display = 'flex';
+          return;
+        }
+
+        const { stream } = await res.json();
+
+        document.getElementById('streamer-name').textContent = stream.user.display_name || stream.user.username;
+        document.getElementById('streamer-avatar').src = stream.user.avatar_url || '/assets/default-avatar.png';
+        document.getElementById('stream-title').textContent = stream.title;
+
+        if (stream.status === 'live') {
+          document.getElementById('live-badge').style.display = 'inline-flex';
+          connectWebSocket();
+        } else {
+          document.getElementById('offline-overlay').style.display = 'flex';
+        }
+
+      } catch (err) {
+        console.error('Stream load error:', err);
+        document.getElementById('offline-overlay').style.display = 'flex';
+      }
+    }
+
+    function connectWebSocket() {
+      const wsUrl = `${location.protocol === 'https:' ? 'wss:' : 'ws:'}//${location.host}/ws`;
+      ws = new WebSocket(token ? `${wsUrl}?token=${token}` : wsUrl);
+
+      ws.onopen = () => {
+        ws.send(JSON.stringify({
+          type: 'join-room',
+          payload: { roomId: streamId, role: 'viewer' }
+        }));
+      };
+
+      ws.onmessage = (event) => {
+        const msg = JSON.parse(event.data);
+        handleMessage(msg);
+      };
+
+      ws.onclose = () => {
+        setTimeout(connectWebSocket, 3000);
+      };
+    }
+
+    function handleMessage(msg) {
+      switch (msg.type) {
+        case 'chat-message':
+          addChatMessage(msg);
+          break;
+        case 'viewer-update':
+          document.getElementById('viewer-count').textContent = msg.count;
+          break;
+        case 'stream-ended':
+          document.getElementById('offline-overlay').style.display = 'flex';
+          document.getElementById('live-badge').style.display = 'none';
+          break;
+        case 'offer':
+          // Handle WebRTC offer
+          break;
+      }
+    }
+
+    function addChatMessage(msg) {
+      const div = document.createElement('div');
+      div.className = 'chat-message';
+      div.innerHTML = `
+        <img src="/assets/default-avatar.png" class="avatar">
+        <div class="content">
+          <span class="username">${msg.username}</span>
+          <span class="text">${escapeHtml(msg.message)}</span>
+        </div>
+      `;
+      chatMessages.appendChild(div);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+
+      const count = chatMessages.children.length;
+      document.getElementById('chat-count').textContent = count;
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // Send chat
+    sendBtn.addEventListener('click', sendChat);
+    chatInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') sendChat();
+    });
+
+    function sendChat() {
+      const message = chatInput.value.trim();
+      if (!message || !ws || !isAuthenticated) return;
+
+      ws.send(JSON.stringify({
+        type: 'chat',
+        payload: { message }
+      }));
+
+      chatInput.value = '';
+    }
+
+    // Video controls
+    document.getElementById('mute-btn').addEventListener('click', () => {
+      video.muted = !video.muted;
+    });
+
+    document.getElementById('volume').addEventListener('input', (e) => {
+      video.volume = e.target.value / 100;
+    });
+
+    document.getElementById('fullscreen-btn').addEventListener('click', () => {
+      if (document.fullscreenElement) {
+        document.exitFullscreen();
+      } else {
+        document.getElementById('video-player').requestFullscreen();
+      }
+    });
+
+    // Follow button
+    document.getElementById('follow-btn').addEventListener('click', async () => {
+      if (!isAuthenticated) {
+        window.location.href = '/auth';
+        return;
+      }
+
+      const btn = document.getElementById('follow-btn');
+      const username = document.getElementById('streamer-name').textContent;
+
+      try {
+        const res = await fetch(`/api/users/${username}/follow`, {
+          method: 'POST',
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+
+        if (res.ok) {
+          btn.textContent = 'Following';
+          btn.classList.remove('btn-primary');
+          btn.classList.add('btn-secondary');
+        }
+      } catch (err) {
+        console.error('Follow error:', err);
+      }
+    });
+
+    // Stream duration timer
+    let startTime = Date.now();
+    setInterval(() => {
+      const elapsed = Math.floor((Date.now() - startTime) / 1000);
+      const mins = Math.floor(elapsed / 60);
+      const secs = elapsed % 60;
+      document.getElementById('stream-duration').textContent = `${mins}:${secs.toString().padStart(2, '0')}`;
+    }, 1000);
+
+    loadStream();
+  </script>
+</body>
+</html>
