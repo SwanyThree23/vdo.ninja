@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: aistudio-config
+  namespace: aistudio
+data:
+  NODE_ENV: "production"
+  PORT: "3001"
+  FRONTEND_URL: "https://aistudio.pro"
+  BACKEND_URL: "https://api.aistudio.pro"
+  SENDGRID_FROM_EMAIL: "noreply@aistudio.pro"
+  SENDGRID_FROM_NAME: "AI Studio Pro"
+  POSTHOG_HOST: "https://app.posthog.com"

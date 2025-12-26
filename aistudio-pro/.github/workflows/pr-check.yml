@@ -1,0 +1,82 @@
+name: PR Check
+
+on:
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  check:
+    name: PR Quality Check
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check commit messages
+        uses: wagoid/commitlint-github-action@v5
+
+      - name: Check for secrets
+        uses: trufflesecurity/trufflehog@v3
+        with:
+          path: ./
+          base: ${{ github.event.repository.default_branch }}
+          head: HEAD
+
+      - name: Check file size
+        run: |
+          MAX_SIZE=10485760  # 10MB
+          find . -type f -size +${MAX_SIZE}c -not -path "./.git/*" | while read file; do
+            echo "::error file=${file}::File exceeds maximum size of 10MB"
+            exit 1
+          done
+
+      - name: Check for sensitive files
+        run: |
+          SENSITIVE_PATTERNS=".env .env.local .env.production credentials.json serviceAccountKey.json"
+          for pattern in $SENSITIVE_PATTERNS; do
+            if git diff --cached --name-only | grep -q "$pattern"; then
+              echo "::error::Sensitive file detected: $pattern"
+              exit 1
+            fi
+          done
+
+  analyze:
+    name: Code Analysis
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      - name: Install backend dependencies
+        run: npm ci
+        working-directory: backend
+
+      - name: Install frontend dependencies
+        run: npm ci
+        working-directory: frontend
+
+      - name: Check for vulnerabilities (backend)
+        run: npm audit --audit-level=high
+        working-directory: backend
+        continue-on-error: true
+
+      - name: Check for vulnerabilities (frontend)
+        run: npm audit --audit-level=high
+        working-directory: frontend
+        continue-on-error: true
+
+      - name: Check bundle size
+        run: |
+          npm run build
+          du -sh .next/static/chunks/*.js | sort -h | tail -10
+        working-directory: frontend
+        continue-on-error: true

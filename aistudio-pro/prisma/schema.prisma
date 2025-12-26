@@ -1,0 +1,188 @@
+// Prisma Schema for AI Studio Pro
+// PostgreSQL 15 + Prisma ORM
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                   String    @id @default(cuid())
+  email                String    @unique
+  password             String
+  name                 String?
+  tier                 String    @default("free") // free, pro, enterprise
+  credits              Int       @default(100)
+  usage                Int       @default(0)
+  stripeCustomerId     String?   @unique
+  stripeSubscriptionId String?   @unique
+  referralCode         String?   @unique
+  referredBy           String?
+  referralEarnings     Float     @default(0)
+  failedLoginAttempts  Int       @default(0)
+  lockedUntil          DateTime?
+  emailVerified        Boolean   @default(false)
+  lastActive           DateTime  @default(now())
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  // Relations
+  videos        Video[]
+  projects      Project[]
+  usageLogs     UsageLog[]
+  referrals     Referral[]
+  refreshTokens RefreshToken[]
+  auditLogs     AuditLog[]
+
+  @@index([email])
+  @@index([stripeCustomerId])
+  @@index([referralCode])
+}
+
+model Video {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  prompt      String
+  platform    String   // youtube, tiktok, instagram, etc.
+  url         String?
+  thumbnailUrl String?
+  duration    Int?     // seconds
+  creditsUsed Int
+  status      String   @default("pending") // pending, processing, completed, failed
+  errorMessage String?
+  metadata    Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([userId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model Project {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name        String
+  description String?
+  type        String   // code, content, marketing, etc.
+  content     Json?
+  creditsUsed Int      @default(0)
+  status      String   @default("active") // active, archived
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([userId])
+  @@index([status])
+}
+
+model UsageLog {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  action      String   // video_generation, code_generation, prompt_optimization, etc.
+  creditsUsed Int
+  description String?
+  metadata    Json?
+  createdAt   DateTime @default(now())
+
+  @@index([userId])
+  @@index([action])
+  @@index([createdAt])
+  @@index([userId, createdAt])
+}
+
+model Referral {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  code        String   @unique
+  clicks      Int      @default(0)
+  conversions Int      @default(0)
+  earnings    Float    @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([code])
+  @@index([userId])
+}
+
+model RefreshToken {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([token])
+  @@index([expiresAt])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action    String   // login, logout, signup, password_change, subscription_change, etc.
+  ipAddress String
+  userAgent String
+  success   Boolean  @default(true)
+  metadata  Json?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([action])
+  @@index([createdAt])
+  @@index([userId, action, createdAt])
+}
+
+model Subscription {
+  id                   String   @id @default(cuid())
+  stripeSubscriptionId String   @unique
+  stripeCustomerId     String
+  tier                 String
+  status               String   // active, canceled, past_due, etc.
+  currentPeriodStart   DateTime
+  currentPeriodEnd     DateTime
+  cancelAtPeriodEnd    Boolean  @default(false)
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  @@index([stripeCustomerId])
+  @@index([status])
+}
+
+model CreditPurchase {
+  id               String   @id @default(cuid())
+  userId           String
+  stripePaymentId  String   @unique
+  amount           Int      // credits purchased
+  price            Float    // price paid
+  status           String   @default("completed") // pending, completed, failed, refunded
+  createdAt        DateTime @default(now())
+
+  @@index([userId])
+  @@index([stripePaymentId])
+}
+
+model WebhookEvent {
+  id              String   @id @default(cuid())
+  stripeEventId   String   @unique
+  type            String
+  processed       Boolean  @default(false)
+  processedAt     DateTime?
+  error           String?
+  payload         Json
+  createdAt       DateTime @default(now())
+
+  @@index([stripeEventId])
+  @@index([processed])
+  @@index([type])
+}
